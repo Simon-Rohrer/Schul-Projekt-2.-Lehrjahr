@@ -52,14 +52,29 @@ class Program
             return Results.Ok();
         });
 
-        // Bestellung speichern
-        app.MapPost("/api/bestellung", (List<Bestellposition> positionen) =>
+        // Offene Bestellung lesen
+        app.MapGet("/api/bestellung", () =>
         {
             using var connection = new DataConnect().GetConnection();
-            new DataBestellung(connection, positionen);
+            return Results.Ok(new DataRead().GetBestellung(connection));
+        });
+
+        // Gericht zur Bestellung hinzufügen
+        app.MapPost("/api/bestellung/{speiseId}", (int speiseId) =>
+        {
+            using var connection = new DataConnect().GetConnection();
+            new DataBestellungAdd(connection, speiseId);
             return Results.Ok();
         });
 
-        app.Run("http://localhost:5000");
+        // Gericht aus der Bestellung löschen
+        app.MapDelete("/api/bestellung/{speiseId}", (int speiseId) =>
+        {
+            using var connection = new DataConnect().GetConnection();
+            new DataBestellungDelete(connection, speiseId);
+            return Results.Ok();
+        });
+
+        app.Run("http://localhost:5055");
     }
 }

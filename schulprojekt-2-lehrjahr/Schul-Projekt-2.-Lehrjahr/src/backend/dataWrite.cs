@@ -17,27 +17,51 @@ namespace Restaurant
         }
     }
 
-    // Ein gewähltes Gericht mit Menge (kommt vom Frontend)
-    public record Bestellposition(int SpeiseId, int Menge);
+    // Eine Zeile der Bestellübersicht (geht ans Frontend)
+    public record Bestellposition(int Id, string Name, decimal Preis, int Menge);
 
-    // Bestellung speichern: erst die Bestellung, dann jede Position dazu
-    internal class DataBestellung
+    // Gericht in die offene Bestellung legen (gleiches Gericht: Menge + 1)
+    internal class DataBestellungAdd
     {
-        public DataBestellung(MySqlConnection con, List<Bestellposition> positionen)
+        public DataBestellungAdd(MySqlConnection con, int speiseId)
         {
-            MySqlCommand bestellCmd = new MySqlCommand("INSERT INTO Bestellung () VALUES ()", con);
-            bestellCmd.ExecuteNonQuery();
-            long bestellId = bestellCmd.LastInsertedId;
-
-            foreach (Bestellposition position in positionen)
+            // Offene Bestellung = die neueste. Gibt es keine, wird eine angelegt.
+            object? vorhanden = new MySqlCommand("SELECT MAX(bestellid) FROM Bestellung", con).ExecuteScalar();
+            long bestellId;
+            if (vorhanden == null || vorhanden == DBNull.Value)
             {
-                string cmdString = "INSERT INTO Bestellposition (bestellid, speiseid, menge) VALUES (@bestellid, @speiseid, @menge)";
-                MySqlCommand cmd = new MySqlCommand(cmdString, con);
-                cmd.Parameters.AddWithValue("@bestellid", bestellId);
-                cmd.Parameters.AddWithValue("@speiseid", position.SpeiseId);
-                cmd.Parameters.AddWithValue("@menge", position.Menge);
-                cmd.ExecuteNonQuery();
+                MySqlCommand bestellCmd = new MySqlCommand("INSERT INTO Bestellung () VALUES ()", con);
+                bestellCmd.ExecuteNonQuery();
+                bestellId = bestellCmd.LastInsertedId;
             }
+            else
+            {
+                bestellId = Convert.ToInt64(vorhanden);
+            }
+
+            // Erst versuchen, die Menge zu erhöhen. Hat das Gericht noch keine Zeile, neu anlegen.
+            MySqlCommand updateCmd = new MySqlCommand("UPDATE Bestellposition SET menge = menge + 1 WHERE bestellid = @bestellid AND speiseid = @speiseid", con);
+            updateCmd.Parameters.AddWithValue("@bestellid", bestellId);
+            updateCmd.Parameters.AddWithValue("@speiseid", speiseId);
+            if (updateCmd.ExecuteNonQuery() == 0)
+            {
+                MySqlCommand insertCmd = new MySqlCommand("INSERT INTO Bestellposition (bestellid, speiseid, menge) VALUES (@bestellid, @speiseid, 1)", con);
+                insertCmd.Parameters.AddWithValue("@bestellid", bestellId);
+                insertCmd.Parameters.AddWithValue("@speiseid", speiseId);
+                insertCmd.ExecuteNonQuery();
+            }
+        }
+    }
+
+    // Gericht aus der Bestellung löschen
+    internal class DataBestellungDelete
+    {
+        public DataBestellungDelete(MySqlConnection con, int speiseId)
+        {
+            string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @speiseid AND bestellid = (SELECT MAX(bestellid) FROM Bestellung)";
+            MySqlCommand cmd = new MySqlCommand(cmdString, con);
+            cmd.Parameters.AddWithValue("@speiseid", speiseId);
+            cmd.ExecuteNonQuery();
         }
     }
 

@@ -6,12 +6,12 @@ const editFoodWindow = document.getElementById("editFoodWindow");
 const editForm = document.getElementById("editForm");
 const deleteFoodWindow = document.getElementById("deleteFoodWindow");
 
-const API = "http://localhost:5000/api/essen";
-const API_BESTELLUNG = "http://localhost:5000/api/bestellung";
+const API = "http://localhost:5055/api/essen";
+const API_BESTELLUNG = "http://localhost:5055/api/bestellung";
 
-let gerichte = [];      // alle Gerichte, die gerade in der Tabelle stehen
-let aktuelleId = 0;     // Gericht, das gerade bearbeitet oder gelöscht wird
-let bestellung = [];    // Gerichte in der Bestellübersicht: { id, name, preis, menge }
+let gerichte = [];
+let aktuelleId = 0;
+let bestellung = [];
 
 document.getElementById("addFood").addEventListener("click", function() {
     addFoodWindow.style.display = "block";
@@ -29,7 +29,6 @@ document.getElementById("deleteFoodNo").addEventListener("click", function() {
 });
 
 addForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
     await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -75,21 +74,20 @@ function openDelete(id) {
 
 document.getElementById("deleteFoodYes").addEventListener("click", async function() {
     await fetch(API + "/" + aktuelleId, { method: "DELETE" });
-    bestellung = bestellung.filter(b => b.id !== aktuelleId);
-    showOrder();
     deleteFoodWindow.style.display = "none";
     loadFoodList();
 });
 
-// Gericht zur Bestellung hinzufügen (gleiches Gericht: Menge + 1)
-function addToOrder(id) {
-    const eintrag = bestellung.find(b => b.id === id);
-    if (eintrag) {
-        eintrag.menge++;
-    } else {
-        const gericht = gerichte.find(g => g.id === id);
-        bestellung.push({ id: id, name: gericht.name, preis: gericht.preis, menge: 1 });
-    }
+// Gericht in der Datenbank zur Bestellung hinzufügen (gleiches Gericht: Menge + 1)
+async function addToOrder(id) {
+    await fetch(API_BESTELLUNG + "/" + id, { method: "POST" });
+    loadOrder();
+}
+
+// Bestellübersicht aus der Datenbank laden
+async function loadOrder() {
+    const response = await fetch(API_BESTELLUNG);
+    bestellung = await response.json();
     showOrder();
 }
 
@@ -103,24 +101,17 @@ function showOrder() {
             <td>${b.name}</td>
             <td>${b.preis}€</td>
             <td>${(b.preis * b.menge).toFixed(2)}€</td>
+            <td><button type="button" onclick="deleteFromOrder(${b.id})">Delete</button></td>
         `;
         orderTableBody.appendChild(row);
     });
 }
 
-// Bestellung abschicken (POST)
-document.getElementById("placeOrder").addEventListener("click", async function() {
-    if (bestellung.length === 0) return;
-    const response = await fetch(API_BESTELLUNG, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bestellung.map(b => ({ speiseId: b.id, menge: b.menge })))
-    });
-    if (response.ok) {
-        bestellung = [];
-        showOrder();
-    }
-});
+// Gericht aus der Bestellung löschen
+async function deleteFromOrder(id) {
+    await fetch(API_BESTELLUNG + "/" + id, { method: "DELETE" });
+    loadOrder();
+}
 
 // Essen Laden
 async function loadFoodList() {
@@ -147,6 +138,7 @@ async function loadFoodList() {
 
             foodTableBody.appendChild(row);
         });
+        loadOrder();
     } catch (error) {
         console.error("Fehler:", error);
     }
