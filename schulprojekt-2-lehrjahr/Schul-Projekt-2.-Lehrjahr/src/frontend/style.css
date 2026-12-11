@@ -16,7 +16,7 @@ h2 {
     margin-bottom: 0.5em;
 }
 
-#food-table {
+.food-table {
     width: 100%;
     min-width: 370px;
     border-collapse: collapse;
@@ -25,7 +25,7 @@ h2 {
     text-align: center;
 }
 
-#food-table th, #food-table td {
+.food-table th, .food-table td {
     border: 1px solid #000000;
     padding: 0.5em;
 }

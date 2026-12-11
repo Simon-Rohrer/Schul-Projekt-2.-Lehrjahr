@@ -11,7 +11,6 @@ const API_BESTELLUNG = "http://localhost:5055/api/bestellung";
 
 let gerichte = [];
 let aktuelleId = 0;
-let bestellung = [];
 
 document.getElementById("addFood").addEventListener("click", function() {
     addFoodWindow.style.display = "block";
@@ -29,6 +28,7 @@ document.getElementById("deleteFoodNo").addEventListener("click", function() {
 });
 
 addForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
     await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -84,15 +84,11 @@ async function addToOrder(id) {
     loadOrder();
 }
 
-// Bestellübersicht aus der Datenbank laden
+// Bestellübersicht aus der Datenbank laden und anzeigen
 async function loadOrder() {
     const response = await fetch(API_BESTELLUNG);
-    bestellung = await response.json();
-    showOrder();
-}
+    const bestellung = await response.json();
 
-// Bestellübersicht anzeigen
-function showOrder() {
     orderTableBody.innerHTML = "";
     bestellung.forEach(b => {
         const row = document.createElement("tr");
