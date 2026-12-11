@@ -56,12 +56,12 @@ namespace Restaurant
         }
     }
 
-    // Gericht löschen
+    // Gericht löschen (erst seine Bestellpositionen, sonst blockiert der Fremdschlüssel)
     internal class DataDelete
     {
         public DataDelete(MySqlConnection con, int id)
         {
-            string cmdString = "DELETE FROM Speisekarte WHERE speiseid = @id";
+            string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @id; DELETE FROM Speisekarte WHERE speiseid = @id";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@id", id);
             cmd.ExecuteNonQuery();

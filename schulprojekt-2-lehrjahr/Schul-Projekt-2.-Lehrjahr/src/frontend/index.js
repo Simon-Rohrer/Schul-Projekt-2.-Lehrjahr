@@ -29,6 +29,7 @@ document.getElementById("deleteFoodNo").addEventListener("click", function() {
 });
 
 addForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
     await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

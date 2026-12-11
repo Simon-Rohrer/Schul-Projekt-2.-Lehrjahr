@@ -20,7 +20,6 @@ class Program
         var app = builder.Build();
         app.UseCors();
 
-        // API
         // Alle Gerichte lesen
         app.MapGet("/api/essen", () =>
         {
