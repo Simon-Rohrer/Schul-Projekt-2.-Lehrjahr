@@ -6,11 +6,11 @@ namespace Restaurant
     {
         public List<Gericht> GetAlleGerichte(MySqlConnection connection)
         {
-            var gericht = new List<Gericht>();
+            List<Gericht> gericht = new List<Gericht>();
             string sqlCommand = "SELECT speiseid, name, preis, vegetarisch FROM Speisekarte";
 
-            var cmd = new MySqlCommand(sqlCommand, connection);
-            var reader = cmd.ExecuteReader();
+            MySqlCommand cmd = new MySqlCommand(sqlCommand, connection);
+            MySqlDataReader reader = cmd.ExecuteReader();
 
             while (reader.Read())
             {
@@ -24,16 +24,15 @@ namespace Restaurant
             return gericht;
         }
 
-        // Positionen der offenen (neuesten) Bestellung mit Name und Preis des Gerichts
         public List<Bestellposition> GetBestellung(MySqlConnection connection)
         {
-            var positionen = new List<Bestellposition>();
+            List<Bestellposition> positionen = new List<Bestellposition>();
             string sqlCommand = "SELECT s.speiseid, s.name, s.preis, p.menge FROM Bestellposition p " +
                                 "JOIN Speisekarte s ON s.speiseid = p.speiseid " +
                                 "WHERE p.bestellid = (SELECT MAX(bestellid) FROM Bestellung)";
 
-            var cmd = new MySqlCommand(sqlCommand, connection);
-            using var reader = cmd.ExecuteReader();
+            MySqlCommand cmd = new MySqlCommand(sqlCommand, connection);
+            using MySqlDataReader reader = cmd.ExecuteReader();
 
             while (reader.Read())
             {

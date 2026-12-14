@@ -118,9 +118,9 @@ async function loadFoodList() {
         foodTableBody.innerHTML = "";
 
         gerichte.forEach((gericht, index) => {
-            const row = document.createElement("tr");
+            const reihe = document.createElement("tr");
 
-            row.innerHTML = `
+            reihe.innerHTML = `
                 <td>${index + 1}</td>
                 <td>${gericht.name}</td>
                 <td>${gericht.preis}€</td>
@@ -132,7 +132,7 @@ async function loadFoodList() {
                 </td>
             `;
 
-            foodTableBody.appendChild(row);
+            foodTableBody.appendChild(reihe);
         });
         loadOrder();
     } catch (error) {
