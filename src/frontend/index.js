@@ -4,8 +4,8 @@ const addFoodWindow = document.getElementById("addFoodWindow");
 const addForm = document.getElementById("addForm");
 const deleteFoodWindow = document.getElementById("deleteFoodWindow");
 
-const apiEssen = "http://localhost:5055/api/essen";
-const apiBestellung = "http://localhost:5055/api/bestellung";
+const apiEssen = "http://localhost:5055/api/essen/";
+const apiBestellung = "http://localhost:5055/api/bestellung/";
 
 let aktuelleId = 0;
 
@@ -43,13 +43,13 @@ function openDelete(id) {
 }
 
 document.getElementById("deleteFoodYes").addEventListener("click", async function() {
-    await fetch(apiEssen + "/" + aktuelleId, { method: "DELETE" });
+    await fetch(apiEssen + aktuelleId, { method: "DELETE" });
     deleteFoodWindow.style.display = "none";
     loadFoodList();
 });
 
 async function addToOrder(id) {
-    await fetch(apiBestellung + "/" + id, { method: "POST" });
+    await fetch(apiBestellung + id, { method: "POST" });
     loadOrder();
 }
 
@@ -72,7 +72,7 @@ async function loadOrder() {
 }
 
 async function deleteFromOrder(id) {
-    await fetch(apiBestellung + "/" + id, { method: "DELETE" });
+    await fetch(apiBestellung + id, { method: "DELETE" });
     loadOrder();
 }
 
