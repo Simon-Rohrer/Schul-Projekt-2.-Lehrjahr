@@ -2,14 +2,11 @@ const foodTableBody = document.getElementById("foodTableBody");
 const orderTableBody = document.getElementById("orderTableBody");
 const addFoodWindow = document.getElementById("addFoodWindow");
 const addForm = document.getElementById("addForm");
-const editFoodWindow = document.getElementById("editFoodWindow");
-const editForm = document.getElementById("editForm");
 const deleteFoodWindow = document.getElementById("deleteFoodWindow");
 
 const API = "http://localhost:5055/api/essen";
 const API_BESTELLUNG = "http://localhost:5055/api/bestellung";
 
-let gerichte = [];
 let aktuelleId = 0;
 
 document.getElementById("addFood").addEventListener("click", function() {
@@ -17,10 +14,6 @@ document.getElementById("addFood").addEventListener("click", function() {
 });
 document.getElementById("closeAddWindow").addEventListener("click", function() {
     addFoodWindow.style.display = "none";
-});
-
-document.getElementById("closeEditWindow").addEventListener("click", function() {
-    editFoodWindow.style.display = "none";
 });
 
 document.getElementById("deleteFoodNo").addEventListener("click", function() {
@@ -43,30 +36,6 @@ addForm.addEventListener("submit", async function(event) {
     loadFoodList();
 });
 
-function openEdit(id) {
-    const gericht = gerichte.find(g => g.id === id);
-    aktuelleId = id;
-    document.getElementById("editMeal").value = gericht.name;
-    document.getElementById("editPrice").value = gericht.preis;
-    document.getElementById("editVegetable").checked = gericht.vegetarisch;
-    editFoodWindow.style.display = "block";
-}
-
-editForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-    await fetch(API + "/" + aktuelleId, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            name: document.getElementById("editMeal").value,
-            preis: Number(document.getElementById("editPrice").value),
-            vegetarisch: document.getElementById("editVegetable").checked
-        })
-    });
-    editFoodWindow.style.display = "none";
-    loadFoodList();
-});
-
 function openDelete(id) {
     aktuelleId = id;
     deleteFoodWindow.style.display = "block";
@@ -78,13 +47,11 @@ document.getElementById("deleteFoodYes").addEventListener("click", async functio
     loadFoodList();
 });
 
-// Gericht in der Datenbank zur Bestellung hinzufügen (gleiches Gericht: Menge + 1)
 async function addToOrder(id) {
     await fetch(API_BESTELLUNG + "/" + id, { method: "POST" });
     loadOrder();
 }
 
-// Bestellübersicht aus der Datenbank laden und anzeigen
 async function loadOrder() {
     const response = await fetch(API_BESTELLUNG);
     const bestellung = await response.json();
@@ -103,17 +70,15 @@ async function loadOrder() {
     });
 }
 
-// Gericht aus der Bestellung löschen
 async function deleteFromOrder(id) {
     await fetch(API_BESTELLUNG + "/" + id, { method: "DELETE" });
     loadOrder();
 }
 
-// Essen Laden
 async function loadFoodList() {
     try {
         const response = await fetch(API);
-        gerichte = await response.json();
+        const gerichte = await response.json();
 
         foodTableBody.innerHTML = "";
 
@@ -127,7 +92,6 @@ async function loadFoodList() {
                 <td>${gericht.vegetarisch ? "Ja" : "Nein"}</td>
                 <td>
                     <button type="button" onclick="addToOrder(${gericht.id})">Add to Order</button>
-                    <button type="button" onclick="openEdit(${gericht.id})">Edit</button>
                     <button type="button" onclick="openDelete(${gericht.id})">Delete</button>
                 </td>
             `;
