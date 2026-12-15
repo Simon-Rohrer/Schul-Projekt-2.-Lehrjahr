@@ -2,17 +2,17 @@ namespace Restaurant
 {
     public class Gericht
     {
-        public int Id { get; set; }
-        public string Name { get; set; }
-        public decimal Preis { get; set; }
-        public bool Vegetarisch { get; set; }
+        public int id { get; set; }
+        public string name { get; set; }
+        public decimal preis { get; set; }
+        public bool vegetarisch { get; set; }
 
-        public Gericht(int Id, string Name, decimal Preis, bool Vegetarisch)
+        public Gericht(int id, string name, decimal preis, bool vegetarisch)
         {
-            this.Id = Id;
-            this.Name = Name;
-            this.Preis = Preis;
-            this.Vegetarisch = Vegetarisch;
+            this.id = id;
+            this.name = name;
+            this.preis = preis;
+            this.vegetarisch = vegetarisch;
         }
     }
 }

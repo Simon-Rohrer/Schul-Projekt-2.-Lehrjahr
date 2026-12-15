@@ -13,8 +13,9 @@ namespace Restaurant
             return connection;
         }
 
-        public List<Gericht> GetSpeisekarte(MySqlConnection connection)
+        public List<Gericht> GetSpeisekarte()
         {
+            using MySqlConnection connection = GetConnection();
             List<Gericht> gericht = new List<Gericht>();
             string sqlCommand = "SELECT speiseid, name, preis, vegetarisch FROM Speisekarte";
 
@@ -33,18 +34,20 @@ namespace Restaurant
             return gericht;
         }
 
-        public void AddToSpeisekarte(MySqlConnection con, string name, decimal preis, bool vegetarisch)
+        public void AddToSpeisekarte(Gericht gericht)
         {
+            using MySqlConnection con = GetConnection();
             string cmdString = "INSERT INTO Speisekarte (name, preis, vegetarisch) VALUES (@name, @preis, @vegetarisch)";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
-            cmd.Parameters.AddWithValue("@name", name);
-            cmd.Parameters.AddWithValue("@preis", preis);
-            cmd.Parameters.AddWithValue("@vegetarisch", vegetarisch);
+            cmd.Parameters.AddWithValue("@name", gericht.Name);
+            cmd.Parameters.AddWithValue("@preis", gericht.Preis);
+            cmd.Parameters.AddWithValue("@vegetarisch", gericht.Vegetarisch);
             cmd.ExecuteNonQuery();
         }
 
-        public void DeleteFromSpeisekarte(MySqlConnection con, int id)
+        public void DeleteFromSpeisekarte(int id)
         {
+            using MySqlConnection con = GetConnection();
             string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @id; DELETE FROM Speisekarte WHERE speiseid = @id";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@id", id);
@@ -52,8 +55,9 @@ namespace Restaurant
         }
 
         public record Bestellposition(int Id, string Name, decimal Preis, int Menge);
-        public List<Bestellposition> GetBestellung(MySqlConnection connection)
+        public List<Bestellposition> GetBestellung()
         {
+            using MySqlConnection connection = GetConnection();
             List<Bestellposition> positionen = new List<Bestellposition>();
             string sqlCommand = "SELECT s.speiseid, s.name, s.preis, p.menge FROM Bestellposition p " +
                                 "JOIN Speisekarte s ON s.speiseid = p.speiseid " +
@@ -74,8 +78,9 @@ namespace Restaurant
             return positionen;
         }
 
-        public void AddToBestellung(MySqlConnection con, int speiseId)
+        public void AddToBestellung(int speiseId)
         {
+            using MySqlConnection con = GetConnection();
             int bestellId = Convert.ToInt32(new MySqlCommand("SELECT bestellid FROM Bestellung ORDER BY bestellid DESC LIMIT 1", con).ExecuteScalar());
             if (bestellId == 0)
             {
@@ -96,8 +101,9 @@ namespace Restaurant
             }
         }
 
-        public void DeleteFromBestellung(MySqlConnection con, int speiseId)
+        public void DeleteFromBestellung(int speiseId)
         {
+            using MySqlConnection con = GetConnection();
             string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @speiseid AND bestellid = (SELECT MAX(bestellid) FROM Bestellung)";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@speiseid", speiseId);
