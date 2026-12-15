@@ -12,6 +12,7 @@ let aktuelleId = 0;
 document.getElementById("addFood").addEventListener("click", function() {
     addFoodWindow.style.display = "block";
 });
+
 document.getElementById("closeAddWindow").addEventListener("click", function() {
     addFoodWindow.style.display = "none";
 });

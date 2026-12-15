@@ -4,18 +4,9 @@ namespace Restaurant
 {
     internal class Data
     {
-        public MySqlConnection GetConnection()
-        {
-            string connectionString = "Server=127.0.0.1;Port=3306;Database=Restaurant;Uid=root;Pwd=;";
-            MySqlConnection connection = new MySqlConnection(connectionString);
-            connection.Open();
-
-            return connection;
-        }
-
         public List<Gericht> GetSpeisekarte()
         {
-            using MySqlConnection connection = GetConnection();
+            using MySqlConnection connection = new DataConnect().GetConnection();
             List<Gericht> gericht = new List<Gericht>();
             string sqlCommand = "SELECT speiseid, name, preis, vegetarisch FROM Speisekarte";
 
@@ -25,10 +16,10 @@ namespace Restaurant
             while (reader.Read())
             {
                 gericht.Add(new Gericht(
-                    Convert.ToInt32(reader["speiseid"]),
-                    Convert.ToString(reader["name"]) ?? "",
-                    Convert.ToDecimal(reader["preis"]),
-                    Convert.ToBoolean(reader["vegetarisch"])
+                    reader.GetInt32("speiseid"),
+                    reader.GetString("name"),
+                    reader.GetDecimal("preis"),
+                    reader.GetBoolean("vegetarisch")
                 ));
             }
             return gericht;
@@ -36,7 +27,7 @@ namespace Restaurant
 
         public void AddToSpeisekarte(Gericht gericht)
         {
-            using MySqlConnection con = GetConnection();
+            using MySqlConnection con = new DataConnect().GetConnection();
             string cmdString = "INSERT INTO Speisekarte (name, preis, vegetarisch) VALUES (@name, @preis, @vegetarisch)";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@name", gericht.name);
@@ -47,17 +38,16 @@ namespace Restaurant
 
         public void DeleteFromSpeisekarte(int id)
         {
-            using MySqlConnection con = GetConnection();
+            using MySqlConnection con = new DataConnect().GetConnection();
             string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @id; DELETE FROM Speisekarte WHERE speiseid = @id";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@id", id);
             cmd.ExecuteNonQuery();
         }
 
-        public record Bestellposition(int id, string name, decimal preis, int menge);
         public List<Bestellposition> GetBestellung()
         {
-            using MySqlConnection connection = GetConnection();
+            using MySqlConnection connection = new DataConnect().GetConnection();
             List<Bestellposition> positionen = new List<Bestellposition>();
             string sqlCommand = "SELECT s.speiseid, s.name, s.preis, p.menge FROM Bestellposition p " +
                                 "JOIN Speisekarte s ON s.speiseid = p.speiseid " +
@@ -69,10 +59,10 @@ namespace Restaurant
             while (reader.Read())
             {
                 positionen.Add(new Bestellposition(
-                    Convert.ToInt32(reader["speiseid"]),
-                    Convert.ToString(reader["name"]) ?? "",
-                    Convert.ToDecimal(reader["preis"]),
-                    Convert.ToInt32(reader["menge"])
+                    reader.GetInt32("speiseid"),
+                    reader.GetString("name"),
+                    reader.GetDecimal("preis"),
+                    reader.GetInt32("menge")
                 ));
             }
             return positionen;
@@ -80,7 +70,7 @@ namespace Restaurant
 
         public void AddToBestellung(int speiseId)
         {
-            using MySqlConnection con = GetConnection();
+            using MySqlConnection con = new DataConnect().GetConnection();
             MySqlCommand updateCmd = new MySqlCommand("UPDATE Bestellposition SET menge = menge + 1 WHERE speiseid = @speiseid AND bestellid = (SELECT MAX(bestellid) FROM Bestellung)", con);
             updateCmd.Parameters.AddWithValue("@speiseid", speiseId);
             if (updateCmd.ExecuteNonQuery() == 0)
@@ -93,7 +83,7 @@ namespace Restaurant
 
         public void DeleteFromBestellung(int speiseId)
         {
-            using MySqlConnection con = GetConnection();
+            using MySqlConnection con = new DataConnect().GetConnection();
             string cmdString = "DELETE FROM Bestellposition WHERE speiseid = @speiseid AND bestellid = (SELECT MAX(bestellid) FROM Bestellung)";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
             cmd.Parameters.AddWithValue("@speiseid", speiseId);

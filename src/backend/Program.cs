@@ -6,9 +6,9 @@ class Program
     static void Main(string[] args)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-        builder.Services.AddCors(CorsEinstellen);
+        builder.Services.AddCors();
         WebApplication app = builder.Build();
-        app.UseCors();
+        app.UseCors(PolicyEinstellen);
 
         Data data = new Data();
         app.MapGet("/api/essen", data.GetSpeisekarte);
@@ -19,11 +19,6 @@ class Program
         app.MapDelete("/api/bestellung/{speiseId}", data.DeleteFromBestellung);
 
         app.Run("http://localhost:5055");
-    }
-
-    static void CorsEinstellen(CorsOptions options)
-    {
-        options.AddDefaultPolicy(PolicyEinstellen);
     }
 
     static void PolicyEinstellen(CorsPolicyBuilder policy)
