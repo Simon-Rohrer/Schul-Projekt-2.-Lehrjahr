@@ -16,6 +16,11 @@ h2 {
     margin-bottom: 0.5em;
 }
 
+#addFood {
+    display: block;
+    margin-left: auto;
+}
+
 .table {
     width: 100%;
     min-width: 370px;

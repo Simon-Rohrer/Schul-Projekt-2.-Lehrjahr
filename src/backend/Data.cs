@@ -39,9 +39,9 @@ namespace Restaurant
             using MySqlConnection con = GetConnection();
             string cmdString = "INSERT INTO Speisekarte (name, preis, vegetarisch) VALUES (@name, @preis, @vegetarisch)";
             MySqlCommand cmd = new MySqlCommand(cmdString, con);
-            cmd.Parameters.AddWithValue("@name", gericht.Name);
-            cmd.Parameters.AddWithValue("@preis", gericht.Preis);
-            cmd.Parameters.AddWithValue("@vegetarisch", gericht.Vegetarisch);
+            cmd.Parameters.AddWithValue("@name", gericht.name);
+            cmd.Parameters.AddWithValue("@preis", gericht.preis);
+            cmd.Parameters.AddWithValue("@vegetarisch", gericht.vegetarisch);
             cmd.ExecuteNonQuery();
         }
 
@@ -54,7 +54,7 @@ namespace Restaurant
             cmd.ExecuteNonQuery();
         }
 
-        public record Bestellposition(int Id, string Name, decimal Preis, int Menge);
+        public record Bestellposition(int id, string name, decimal preis, int menge);
         public List<Bestellposition> GetBestellung()
         {
             using MySqlConnection connection = GetConnection();
@@ -81,21 +81,11 @@ namespace Restaurant
         public void AddToBestellung(int speiseId)
         {
             using MySqlConnection con = GetConnection();
-            int bestellId = Convert.ToInt32(new MySqlCommand("SELECT bestellid FROM Bestellung ORDER BY bestellid DESC LIMIT 1", con).ExecuteScalar());
-            if (bestellId == 0)
-            {
-                MySqlCommand bestellCmd = new MySqlCommand("INSERT INTO Bestellung () VALUES ()", con);
-                bestellCmd.ExecuteNonQuery();
-                bestellId = Convert.ToInt32(bestellCmd.LastInsertedId);
-            }
-
-            MySqlCommand updateCmd = new MySqlCommand("UPDATE Bestellposition SET menge = menge + 1 WHERE bestellid = @bestellid AND speiseid = @speiseid", con);
-            updateCmd.Parameters.AddWithValue("@bestellid", bestellId);
+            MySqlCommand updateCmd = new MySqlCommand("UPDATE Bestellposition SET menge = menge + 1 WHERE speiseid = @speiseid AND bestellid = (SELECT MAX(bestellid) FROM Bestellung)", con);
             updateCmd.Parameters.AddWithValue("@speiseid", speiseId);
             if (updateCmd.ExecuteNonQuery() == 0)
             {
-                MySqlCommand insertCmd = new MySqlCommand("INSERT INTO Bestellposition (bestellid, speiseid, menge) VALUES (@bestellid, @speiseid, 1)", con);
-                insertCmd.Parameters.AddWithValue("@bestellid", bestellId);
+                MySqlCommand insertCmd = new MySqlCommand("INSERT INTO Bestellposition (bestellid, speiseid, menge) SELECT MAX(bestellid), @speiseid, 1 FROM Bestellung", con);
                 insertCmd.Parameters.AddWithValue("@speiseid", speiseId);
                 insertCmd.ExecuteNonQuery();
             }

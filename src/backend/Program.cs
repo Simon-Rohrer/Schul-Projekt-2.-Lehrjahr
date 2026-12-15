@@ -6,9 +6,7 @@ class Program
     static void Main(string[] args)
     {
         WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
-
         builder.Services.AddCors(CorsEinstellen);
-
         WebApplication app = builder.Build();
         app.UseCors();
 
@@ -23,7 +21,6 @@ class Program
         app.Run("http://localhost:5055");
     }
 
-    // CORS erlauben, damit das Frontend (index.html) das Backend aufrufen darf
     static void CorsEinstellen(CorsOptions options)
     {
         options.AddDefaultPolicy(PolicyEinstellen);
