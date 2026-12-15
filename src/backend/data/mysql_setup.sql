@@ -22,5 +22,4 @@ CREATE TABLE IF NOT EXISTS `Bestellposition` (
     FOREIGN KEY (speiseid) REFERENCES `Speisekarte` (speiseid)
 );
 
--- Es muss immer eine Bestellung geben, in die die Gerichte kommen
 INSERT IGNORE INTO `Bestellung` (bestellid) VALUES (1);
